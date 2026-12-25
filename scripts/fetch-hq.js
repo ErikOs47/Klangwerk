@@ -168,6 +168,11 @@ async function inst(r, hits, { maxSec, fade, check, every = 1, lo, hi } = {}) {
 }
 
 // ---------------------------------------------------------------- Instrumente
+// Streichergruppen der VSCO 2: Celli unten, Bratschen in der Mitte, Geigen oben
+async function sections(vc, va, vn, re, maxSec, rr) {
+  const r = repo('sgossner/VSCO-2-CE'), o = { off: 12, rr };
+  return (await Promise.all([['Cello', vc, 0, 52], ['Viola', va, 53, 64], ['Violin', vn, 65, 127]].map(([n, d, lo, hi]) => inst(r, byName(r, `Strings/${n} Section/${d}`, re, o), { maxSec, fade: maxSec > 2 ? .5 : .2, check: true, lo, hi })))).flat();
+}
 const P = {
   // Yamaha C5 (Salamander), 4 von 16 Anschlagstufen, alle kleinen Terzen
   'hq-piano': async () => {
@@ -189,23 +194,6 @@ const P = {
   'hq-altsax': async () => {
     const r = repo('sfzinstruments/karoryfer.weresax');
     return inst(r, byName(r, 'Samples/alto', /^([a-g]b?\d)_(p|f)_rr(\d)_cnd\.wav$/i, { rr: 1 }), { maxSec: 3.5, fade: .3, check: true, every: 2 });
-  },
-  // Baritonsaxofon von 1926 (Karoryfer Bear Sax)
-  // Die Quelle hat kurze Anschläge (…_vl2/vl4) und lange gehaltene Töne ohne Anschlag (…_looped_p/f): beides wird zusammengesetzt
-  'hq-barisax': async () => {
-    const r = repo('sfzinstruments/karoryfer.bear-sax');
-    const att = byName(r, 'Samples', /^([a-g]b?\d)_vl(\d)_rr(\d)\.wav$/i, { rr: 1, layers: [2, 4] });
-    const ms = [...new Set(att.map(h => h.m))].sort((a, b) => a - b).filter((_, i) => i % 2 === 0);
-    const jobs = att.filter(h => ms.includes(h.m)).map(h => ({ h, loop: r.files.find(f => f.toLowerCase() === `samples/${h.f.split('/').pop().split('_')[0]}_looped_${h.L === 4 ? 'f' : 'p'}.wav`) })).filter(j => j.loop);
-    need(r, jobs.flatMap(j => [j.h.f, j.loop]));
-    const X = Math.round(.06 * SR), A = Math.round(.42 * SR);
-    return pool(jobs, 6, async ({ h, loop }) => {
-      const a = await decode(r, h.f, 1), b = await decode(r, loop, 3.5), C = Math.max(a.length, b.length);
-      const chs = Array.from({ length: C }, (_, c) => { const x = a[Math.min(c, a.length - 1)], y = b[Math.min(c, b.length - 1)], n = Math.min(A, x.length - X), o = new Float32Array(n + y.length);
-        o.set(x.subarray(0, n)); for (let i = 0; i < X; i++) { const w = i / X; o[n + i] = (x[n + i] || 0) * (1 - w) + y[i] * w; } o.set(y.subarray(X), n + X); return o; });
-      let m = h.m; const p = pitchOf(chs[0].subarray(A)); if (p) { const k = Math.round((p - m) / 12); if (k && Math.abs(p - (m + 12 * k)) < 1.2) m += 12 * k; }
-      return { m, v: h.L === 4 ? 1 : .5, chs, maxSec: 4, fade: .3 };
-    });
   },
   // Halbakustische Jazzgitarre (Gretsch, Karoryfer Black And Green Guitars)
   'hq-jazzguitar': async () => {
@@ -234,6 +222,12 @@ const P = {
   'hq-clarinet': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Woodwinds/Clarinet/susLong', /_([A-G]#?\d)_v(\d)_rr(\d)_sum\.wav$/, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
   'hq-oboe': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Woodwinds/Oboe/Vib', /_([A-G]#?\d)_v(\d)_Main\.wav$/, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
   'hq-bassoon': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Woodwinds/Bassoon/vib', /_([A-G]#?\d)_v(\d)_\d\.wav$/, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
+  // Solovioline mit Vibrato, gestrichener Kontrabass, Tuba; kurze und tremolierte Streicher aus denselben Aufnahmen wie hq-strings
+  'hq-violin': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Strings/Solo Violin/Arco Vib', /_([A-G]#?\d)_(p|mp|mf|f|ff|v\d)(?:_rr)?_?(\d)?.*\.wav$/i, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
+  'hq-bassbow': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Strings/Solo Contrabass/SusVib', /_([A-G]#?\d)_v(\d).*\.wav$/, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
+  'hq-tuba': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Brass/Tuba/sus', /_([A-G]#?\d)_v(\d)_rr(\d).*\.wav$/, { off: 12 }), { maxSec: 4, fade: .4, check: true }); },
+  'hq-spicc': async () => sections('spic', 'spic', 'Spic', /_([A-G]#?\d)_v(\d)_(?:rr)?(\d).*\.wav$/, 1.2, 2),
+  'hq-trem': async () => sections('trem', 'trem', 'Trem', /_([A-G]#?\d)_v(\d)(?:_(?:rr)?\d)?\.wav$/, 4, 1),
   'hq-harp': async () => { const r = repo('sgossner/VSCO-2-CE'); return inst(r, byName(r, 'Strings/Harp', /_([A-G]#?\d)_(mf)\.wav$/, { off: 12 }), { maxSec: 4, fade: .5, check: true }); }
 };
 // Drum-Ordner im Karoryfer-Aufbau: <Instrument>/<Spielweise>/<Mikrofon>/<name>_vl<n>_rr<n>.flac; Mikrofone werden gemischt
@@ -340,17 +334,86 @@ async function renderGM(id, [gm, lo, hi, dur]) {
   const vels = GM_VEL2.has(id) ? [[72, .6], [116, 1]] : [[104, 1]], notes = []; let t = .5;
   // Zwei Anschlagstufen: alle 3 Halbtöne ein Ton; gehaltene Klänge (Flächen, Leads) vertragen das Umstimmen besser: alle 4
   for (let m = lo; m <= hi; m += vels.length > 1 ? 3 : 4) for (const [v, vh] of vels) { notes.push({ m, v, vh, t, d: dur }); t += dur + 2; }
+  return cutNotes(id, prog, notes, dur, (mid, wav) => run('fluidsynth', ['-ni', '-q', '-R', '0', '-C', '0', '-g', '0.5', '-r', String(SR), '-O', 'float', '-F', wav, SF2, mid]));
+}
+// Alle Töne in einem Rutsch rendern (MIDI-Datei -> WAV) und danach in einzelne Töne schneiden
+async function cutNotes(id, prog, notes, dur, render) {
   const mid = path.join(tmp, id + '.mid'), wav = path.join(tmp, id + '.wav');
-  fs.writeFileSync(mid, midiFile(prog, notes));
-  await run('fluidsynth', ['-ni', '-q', '-R', '0', '-C', '0', '-g', '0.5', '-r', String(SR), '-O', 'float', '-F', wav, SF2, mid]);
+  fs.writeFileSync(mid, midiFile(prog, notes)); await render(mid, wav);
   const b = fs.readFileSync(wav); let o = 12, data = null;
-  while (o < b.length - 8) { const k = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4); if (k === 'data') { data = b.subarray(o + 8, o + 8 + n); break; } o += 8 + n + (n & 1); }
-  const all = new Float32Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.length)), N = all.length / 2;
+  while (o < b.length - 8) { const k = b.toString('ascii', o, o + 4), n = b.readUInt32LE(o + 4); if (k === 'data') { data = b.subarray(o + 8, Math.min(b.length, o + 8 + n)); break; } o += 8 + n + (n & 1); }
+  const all = new Float32Array(data.buffer.slice(data.byteOffset, data.byteOffset + (data.length & ~7))), N = all.length / 2;
   fs.rmSync(mid); fs.rmSync(wav);
   return notes.map(n => {
-    const a = Math.round(n.t * SR), e = Math.min(N, a + Math.round((dur + .3) * SR));
-    const chs = [0, 1].map(c => { const x = new Float32Array(e - a); for (let i = a; i < e; i++) x[i - a] = all[i * 2 + c]; return x; });
-    return { m: n.m, v: n.vh, chs, maxSec: dur, fade: .25 };
+    const a = Math.round(n.t * SR), e = Math.min(N, a + Math.round((n.d + .3) * SR));
+    const chs = [0, 1].map(c => { const x = new Float32Array(Math.max(1, e - a)); for (let i = a; i < e; i++) x[i - a] = all[i * 2 + c]; return x; });
+    return { m: n.m, v: n.vh, chs, maxSec: n.d, fade: Math.min(.6, n.d * .15) };
+  }).filter(z => peakOf(z.chs) > 1e-4);
+}
+// Drumkits aus SFZ-Bibliotheken: fertige Stereo-Mischung aller Mikrofone, vier Anschlagstärken mit je drei Varianten
+// id: [Repo, SFZ-Datei, { Instrument: [Taste, Länge in s] }]
+const SFZKITS = {
+  hqpop: ['sfzinstruments/WilkinsonAudio.NakedDrums', 'Wilkinson Audio/Naked Drums/User/Naked Drums GM.sfz', { kick: [36, 1], snare: [38, 1.1], clap: [40, 1.1], rim: [37, .7], hat: [42, .6], ohat: [46, 2], tom: [43, 1.8], conga: [48, 1.4], crash: [49, 3.5], ride: [51, 3], cow: [53, 2] }],
+  hqmetal: ['sfzinstruments/DrumGizmo.MuldjordKit', 'DrumGizmo/MuldjordKit/Stereo/DrumGizmo MuldjordKit.sfz', { kick: [36, 1], snare: [38, 1.1], rim: [37, .8], hat: [42, .6], ohat: [46, 2], tom: [41, 2], conga: [48, 1.5], crash: [49, 3.5], ride: [51, 3], cow: [53, 2], clap: [52, 2.5] }],
+  hqroom: ['sfzinstruments/DrumGizmo.DRSKit', 'DrumGizmo/DRSKit/Stereo/DrumGizmo DRSKit (N).sfz', { kick: [36, 1], snare: [38, 1.2], clap: [40, 1.2], rim: [37, .8], hat: [42, .6], ohat: [46, 2], tom: [41, 2], conga: [47, 1.6], crash: [49, 3.5], ride: [51, 3], cow: [53, 2] }],
+  hqbody: ['sfzinstruments/body_percussion', 'Programs/body.sfz', { kick: [40, .6], snare: [61, .5], clap: [60, .5], hat: [56, .35], ohat: [58, .35], tom: [44, .5], conga: [46, .5], rim: [52, .4], cow: [53, .4], crash: [49, .5], ride: [51, .4], shaker: [36, .4] }]
+};
+async function renderSfzKits(only) {
+  const bin = process.env.SG_SFIZZ || 'sfizz_render';
+  await pool(Object.entries(SFZKITS).filter(([id]) => !only.length || only.includes(id)), 2, async ([id, [slug, file, map]]) => {
+    const r = repo(slug), sfz = path.join(r.dir, file), notes = []; let t = .5; if (!fs.existsSync(sfz)) execFileSync('git', ['-C', r.dir, 'checkout', '-q', 'HEAD', '--', '.']);
+    for (const [k, [m, d]] of Object.entries(map)) for (const [v, vh] of [[34, .3], [66, .55], [96, .8], [122, 1]]) for (let i = 0; i < 3; i++) { notes.push({ m, v, vh, t, d, k }); t += d + .8; }
+    const z = await cutNotes(id, 0, notes, 0, (mid, wav) => run(bin, ['--sfz', sfz, '--midi', mid, '--wav', wav, '-s', String(SR), '-q', '8', '-p', '128', '--float'])), pieces = {};
+    for (const x of z) (pieces[Object.keys(map).find(k => map[k][0] === x.m)] ||= []).push({ ...x, fade: x.maxSec > 1.5 ? .4 : .08 });
+    writeKit(id, pieces, 160);
+  });
+}
+// ---------------------------------------------------------------- SFZ-Bibliotheken (Sound Groot 2.0)
+// Mit sfizz (sfizz_render, https://github.com/sfztools/sfizz) gespielt: Mikrofone, Anschlagstufen, Stimmung und Klangformung so, wie es
+// die Autoren vorgesehen haben. SG_SFIZZ = Pfad zu sfizz_render.
+// id: [Repo, SFZ-Datei, tiefster Ton, höchster Ton, Schritt, Länge (s) oder Funktion, Anschläge [[gespielt, obere Velocity], …], Varianten,
+//      Halbtöne, um die es höher klingt als die gespielte Taste, Vorspann für unvollständige SFZ-Dateien]
+const V1 = [[100, 1]], V2 = [[60, .6], [112, 1]], V3 = [[28, .35], [62, .68], [112, 1]], V4 = [[28, .3], [58, .55], [92, .8], [122, 1]];
+const plk = (a, b) => m => m < 48 ? a : m > 76 ? b : a + (b - a) * (m - 48) / 28;
+const SFZ = {
+  'hq-wurli': ['sfzinstruments/GregSullivan.E-Pianos', 'Wurlitzer EP200/Wurlitzer EP200.sfz', 33, 96, 3, plk(4.5, 2.5), [[30, .3], [55, .52], [80, .72], [115, 1]]],
+  'hq-pianet': ['sfzinstruments/GregSullivan.E-Pianos', 'Pianet T/Pianet T.sfz', 29, 89, 3, plk(4, 2.5), V2],
+  'hq-cp80': ['sfzinstruments/GregSullivan.E-Pianos', 'CP80/CP80.sfz', 24, 99, 3, plk(5, 2.5), [[40, .4], [70, .65], [95, .82], [120, 1]]],
+  'hq-upright': ['freepats/upright-piano-KW', 'UprightPianoKW-20220221.sfz', 21, 105, 3, plk(5.5, 3), V2],
+  'hq-softpiano': ['sfzinstruments/BengtNilsson.HeadroomPiano', 'Intimate Piano (NoFX).sfz', 21, 105, 3, plk(6, 3.5), V1],
+  'hq-fmpiano': ['freepats/fm-piano1', 'FM-Piano1 20190916.sfz', 28, 97, 3, plk(4.5, 2.5), V3],
+  'hq-accordion': ['freepats/button-accordion-HN', 'PRESET Button Accordion HN tuned.sfz', 43, 88, 3, 3.5, V1],
+  'hq-nylon': ['freepats/spanish-classical-guitar', 'SpanishClassicalGuitar-20190618.sfz', 40, 85, 1, plk(4, 2.5), V1],
+  'hq-steelguitar': ['sfzinstruments/karoryfer.shinyguitar', 'Programs/acoustic.sfz', 40, 88, 3, plk(4.5, 2.5), V4, 1, 0, '<control>\ndefault_path=../Samples/\nset_cc100=126\n'],
+  'hq-eclean': ['freepats/electric-guitar-FSBS-clean', 'EGuitarFSBS-clean bridge 20260807.sfz', 40, 86, 2, plk(4.5, 3), [[80, .72], [112, 1]]],
+  'hq-edist': ['freepats/electric-guitar-FSBS-dist1', 'EGuitarFSBS-dist1 bridge 20220911.sfz', 38, 86, 2, 4.5, [[80, .72], [112, 1]]],
+  'hq-ukulele': ['freepats/ukulele1', 'Ukulele 20260811.sfz', 60, 84, 2, 2.5, V1],
+  'hq-banjo': ['sfzinstruments/ganjo', 'ganjo.sfz', 38, 72, 1, 2.8, V1, 2],
+  'hq-pickbass': ['freepats/electric-bass-YR', 'PickedBassYR 20190930.sfz', 26, 46, 2, 3.5, V1],
+  'hq-roundbass': ['sfzinstruments/karoryfer.pastabass', 'fetuccine.sfz', 40, 82, 2, 3.5, [[40, .38], [80, .74], [110, 1]]],
+  'hq-cello': ['sfzinstruments/karoryfer-bigcat.cello', 'Programs/01- Bowed (velocity layer).sfz', 36, 77, 2, 4, [[28, .35], [56, .62], [110, 1]]],
+  'hq-cellopizz': ['sfzinstruments/karoryfer-bigcat.cello', 'Programs/03- Plucked.sfz', 36, 76, 2, 2.2, V1, 2],
+  'hq-erhu': ['sfzinstruments/aliexpress-erhu', 'Programs/02-erhu_long.sfz', 50, 69, 1, 4, V1, 1, 12],
+  'hq-sopsax': ['sfzinstruments/MTG.SoloSax', 'MTG Solo Saxophones/MTG Soprano Sax (NL).sfz', 56, 87, 2, 3.8, [[80, .75], [115, 1]]],
+  'hq-barisax': ['sfzinstruments/MTG.SoloSax', 'MTG Solo Saxophones/MTG Baritone Sax (NL).sfz', 36, 69, 2, 3.8, [[70, .62], [98, .84], [118, 1]]],
+  'hq-tenorsax': ['sfzinstruments/MTG.SoloSax', 'MTG Solo Saxophones/MTG Tenor Sax (NL).sfz', 44, 76, 2, 3.8, [[80, .75], [115, 1]]],
+  'hq-steeldrum': ['sfzinstruments/jlearman.SteelDrum', 'jSteelDrum-noxfade.sfz', 54, 89, 2, 2.8, V3],
+  'hq-hang': ['freepats/hang-D-minor', 'Hang-D-minor 20220330.sfz', 57, 74, 1, 4, V2],
+  'hq-timpani': ['freepats/timpani', 'Timpani 20240809.sfz', 36, 60, 2, 3.5, V2, 2],
+  'hq-lyre': ['sfzinstruments/cithara-barbarica', 'Programs/02-cithara_barbarica_finger.sfz', 52, 72, 1, 4, V2, 1, 12],
+  'hq-voice': ['sfzinstruments/legato_vocal_tutorial', 'Programs/01-no_legato_polyphonic_only_no_vibrato_a.sfz', 48, 70, 1, 4, V1, 1, -12]
+};
+async function renderSfz(only) {
+  const bin = process.env.SG_SFIZZ || 'sfizz_render', list = Object.entries(SFZ).filter(([id]) => !only.length || only.includes(id));
+  await pool(list, 4, async ([id, [slug, file, lo, hi, step, dur, vels, rr = 1, oct = 0, pre = '']]) => {
+    try {
+      const r = repo(slug), src = path.join(r.dir, file); if (!fs.existsSync(src)) execFileSync('git', ['-C', r.dir, 'checkout', '-q', 'HEAD', '--', '.']);
+      const sfz = pre ? path.join(path.dirname(src), '_sg_' + path.basename(src)) : src; if (pre) fs.writeFileSync(sfz, pre + fs.readFileSync(src, 'utf8'));
+      const notes = []; let t = .5;
+      for (let m = lo; m <= hi; m += step) for (const [v, vh] of vels) for (let k = 0; k < rr; k++) { const d = typeof dur === 'function' ? dur(m) : dur; notes.push({ m, v, vh, t, d }); t += d + 1.2; }
+      const z = await cutNotes(id, 0, notes, 0, (mid, wav) => run(bin, ['--sfz', sfz, '--midi', mid, '--wav', wav, '-s', String(SR), '-q', '8', '-p', '64', '--float']));
+      if (!z.length) throw new Error('kein Ton'); for (const x of z) x.m += oct; writeInst(id, z, 160, `(${slug}, ${z.length}/${notes.length} Töne)`);
+    } catch (e) { console.log(id, 'FEHLER', e.message.slice(0, 200)); }
   });
 }
 // tonejs-instruments: aus den WAV-Originalen statt aus MP3, jeder vorhandene Ton (mind. 2 Halbtöne Abstand)
@@ -413,10 +476,12 @@ async function vcslKits(only) {
   // Upgrades bestehender Klänge: gm[:id,id], tonejs[:id], vcsl[:id]
   const up = (k, fn) => { const a = want.find(w => w === k || w.startsWith(k + ':')); return a ? fn(a.includes(':') ? a.split(':')[1].split(',') : []) : null; };
   await up('gm', async only => { const T = gmTable(); for (const [id, d] of Object.entries(T)) if (!only.length || only.includes(id)) writeInst('gm-' + id, await renderGM(id, d), 128, '(FluidR3 SF2)'); });
+  await up('sfz', renderSfz);
+  await up('sfzkits', renderSfzKits);
   await up('tonejs', tonejs);
   await up('vcsl', vcsl);
   await up('vcslkits', vcslKits);
-  if (want.some(w => /^(gm|tonejs|vcsl|vcslkits)(:|$)/.test(w))) { fs.rmSync(tmp, { recursive: true, force: true }); return; }
+  if (want.some(w => /^(gm|sfz|sfzkits|tonejs|vcsl|vcslkits)(:|$)/.test(w))) { fs.rmSync(tmp, { recursive: true, force: true }); return; }
   for (const [id, fn] of Object.entries(P)) if (!want.length || want.includes(id)) {
     const res = await fn(); if (Array.isArray(res)) writeInst(id, res, 128);
   }

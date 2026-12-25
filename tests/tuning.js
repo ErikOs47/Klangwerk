@@ -9,12 +9,12 @@ function cent(x, a, m) {
   if (best < .5 || !bi || bi === v.length - 1) return null; const p = v[bi - 1], q = v[bi], r = v[bi + 1]; return 1200 * Math.log2(L / (Math.floor(L - w) + bi + .5 * (p - r) / (p - 2 * q + r)));
 }
 module.exports = async p => {
-  const load = async P => { fs.writeFileSync(D + 'tun.soundgroot.json', JSON.stringify({ format: 'klangwerk', project: P, audio: {} })); await p.locator('#projIn').setInputFiles(D + 'tun.soundgroot.json'); await p.waitForTimeout(700); };
+  const load = async P => { fs.writeFileSync(D + 'tun' + process.pid + '.soundgroot.json', JSON.stringify({ format: 'klangwerk', project: P, audio: {} })); await p.locator('#projIn').setInputFiles(D + 'tun' + process.pid + '.soundgroot.json'); await p.waitForTimeout(700); };
   const id0 = 'tun' + process.pid; const exp = async () => { await p.keyboard.press('Control+e'); await p.waitForTimeout(200); await p.locator('#xFmt').selectOption('wav32'); await p.locator('#xNorm').selectOption('off'); const dl = p.waitForEvent('download', { timeout: 120000 }); await p.locator('#xGo').click(); await (await dl).saveAs(D + id0 + '.wav'); const x = wav(D + id0 + '.wav'); fs.unlinkSync(D + id0 + '.wav'); await p.waitForTimeout(200); return x; };
   await p.click('#bFile'); await p.click('[data-file="new"]'); await p.click('[data-tpl="leer"]'); await p.waitForTimeout(300);
   const base = await p.evaluate(() => JSON.parse(localStorage.getItem('klangwerk.project')));
   const [lo, hi] = (process.env.SG_RANGE || '45-81').split('-').map(Number), sr = 44100;
-  for (const id of (process.env.SG_SOUNDS || 's_hq-piano s_cello s_hq-clarinet').split(/[ ,]+/)) {
+  for (const id of (process.env.SG_SOUNDS || 's_hq-piano s_cello s_hq-clarinet').split(/[ ,]+/).filter(Boolean)) {
     const P = JSON.parse(JSON.stringify(base)); P.bpm = 120; const t = P.tracks.find(t => t.type === 'synth'); t.preset = id; t.ins = []; P.tracks = [t];
     const notes = []; for (let m = lo; m <= hi; m++) notes.push({ p: m, s: (m - lo) * 2, l: 1.6, v: .7 });
     const s0 = notes.length * 2 + 2; notes.push({ p: Math.round((lo + hi) / 2), s: s0, l: 20, v: .7 }); t.regions = [{ id: 'r', name: 'n', start: 0, len: s0 + 24, notes }]; await load(P); const x = await exp();

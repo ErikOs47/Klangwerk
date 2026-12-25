@@ -65,7 +65,7 @@ def cents(d, m):
                 pos = b + (.5 * (y0 - y2) / den if abs(den) > 1e-12 else 0)
                 if y1 < .45: break
                 p = pos / j
-        c = 1200 * np.log2(SR / p / f0) if p else None
+        c = 1200 * np.log2(SR / p / f0) if p and p > 0 else None
         if c is not None and abs(c) < 74: res.append((c, float(q[i]), en))
         # klare Tonhöhe ganz woanders? (falsch benannte Quelle)
         best = None
@@ -75,8 +75,14 @@ def cents(d, m):
                 v = float(q[l:h + 1].max())
                 if best is None or v > best[1] + .02: best = (s, v)
         if best: far.append((best[0], best[1], float(q[max(1, lo):hi + 1].max())))
-    if len(res) < 1: 
-        return None, 0, far
+    if not res or np.mean([r[1] for r in res]) < .62:
+        # Pauken, Glocken, Klangplatten: keine echte Periode. Dann zählt die Spitze des Grundtons im Spektrum.
+        x = d[int(.06 * SR):int(.06 * SR) + 65536]; n = 1 << 18
+        if len(x) > 8000:
+            X = np.abs(np.fft.rfft(x * np.hanning(len(x)), n)); f = SR / n; l, h = int(f0 * 2**(-85 / 1200) / f), int(f0 * 2**(85 / 1200) / f) + 1; i = l + int(np.argmax(X[l:h]))
+            if l < i < h - 1 and X[i] > X.max() * .06:
+                y0, y1, y2 = np.log(X[i - 1:i + 2] + 1e-12); return float(1200 * np.log2((i + .5 * (y0 - y2) / (y0 - 2 * y1 + y2)) * f / f0)), .9, far
+    if not res: return None, 0, far
     c = np.array([r[0] for r in res]); w = np.array([r[1]**4 for r in res]); med = float(c[np.argsort(c)][np.searchsorted(np.cumsum(w[np.argsort(c)]), w.sum() / 2)])
     spread = float(np.median(np.abs(c - med))); q = float(np.average([r[1] for r in res], weights=w))
     return med, q * (1 if spread < 8 else .5 if spread < 18 else .1), far
@@ -131,13 +137,15 @@ def main():
         vs = sorted({r[2] for r in rows}); trend = {}; before = []; after = []
         for v in vs:
             L = sorted([(m, r['L'], n) for n, m, vv, r in rows if vv == v]); ms = np.array([x[0] for x in L], float); ys = np.array([x[1] for x in L])
-            tr = np.array([np.median(ys[np.abs(ms - m) <= 8]) for m in ms])
-            w = np.exp(-((ms[:, None] - ms[None, :]) / 6.0)**2); tr = (w * tr[None, :]).sum(1) / w.sum(1)
+            # Glatter Verlauf (Parabel, Ausreißer zählen weniger): gleicht auch Stufen aus, wo zwei Instrumente aneinanderstoßen
+            deg = 2 if len(set(ms)) >= 8 else 1 if len(set(ms)) >= 4 else 0; w = np.ones(len(ms)); x = (ms - ms.mean()) / 12
+            for _ in range(8): co = np.polyfit(x, ys, deg, w=w); e = np.abs(ys - np.polyval(co, x)); w = 1 / np.sqrt(np.maximum(1, e / 1.5))
+            tr = np.polyval(co, x)
             trend[v] = (ms, tr); 
             for (m, y, n), t in zip(L, tr): z[n][4] = float(np.clip(t - y, -10, 10)); before.append(y)
         off = {vs[-1]: 0.0}
         for lo, hi in zip(vs[-2::-1], vs[:0:-1]):
-            gap = float(np.median(np.interp(trend[lo][0], *trend[hi]) - trend[lo][1])) ; ideal = 16 * np.log10(hi / lo); want = float(np.clip(gap, ideal * .85, ideal * 1.5 + 1)); off[lo] = off[hi] + gap - want
+            gap = float(np.median(np.interp(trend[lo][0], *trend[hi]) - trend[lo][1])) ; ideal = 16 * np.log10(hi / lo); want = float(np.clip(gap, ideal * .85, ideal * 1.5 + 1)); off[lo] = min(12.0, off[hi] + gap - want)  # mehr würde das Rauschen leiser Aufnahmen hervorholen
         for n, m, v, r in rows: z[n][4] += off[v]
         top = [z[n][4] for n, m, v, r in rows if v == vs[-1]]; mean = float(np.mean(top)) if top else 0
         for n, m, v, r in rows: z[n][4] = round(z[n][4] - mean, 1)

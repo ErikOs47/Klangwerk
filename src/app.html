@@ -1904,13 +1904,24 @@ const SAMPLED = {
   'hq-piano': ['Konzertflügel (Studio)', { r: .45, level: .6 }],
   'hq-jazzbass': ['Kontrabass gezupft (Studio)', { r: .25, prev: 40, level: 1.0 }], 'hq-fingerbass': ['E-Bass Jazz Bass (Studio)', { r: .2, prev: 40, level: 0.8 }],
   'hq-jazzguitar': ['Jazzgitarre Gretsch (Studio)', { r: .4, prev: 55, level: 0.85 }],
-  'hq-altsax': ['Altsaxofon (Studio)', { hold: 1, a: .02, r: .2, prev: 67, level: 0.35 }], 'hq-barisax': ['Baritonsaxofon 1926 (Studio)', { hold: 1, a: .02, r: .2, prev: 48, level: 0.7 }],
+  'hq-altsax': ['Altsaxofon (Studio)', { hold: 1, a: .02, r: .2, prev: 67, level: 0.35 }], 'hq-barisax': ['Baritonsaxofon (Studio)', { hold: 1, a: .02, r: .2, prev: 48, level: 0.91 }],
   'hq-strings': ['Streicher-Ensemble (Orchester)', { hold: 1, a: .12, r: .7, level: 0.63 }], 'hq-pizz': ['Streicher Pizzicato (Orchester)', { r: .3, level: 1.2 }],
   'hq-harp': ['Konzertharfe (Orchester)', { r: .9, prev: 64, level: 1.2 }],
   'hq-horn': ['Waldhorn (Orchester)', { hold: 1, a: .06, r: .4, prev: 53, level: 0.27 }], 'hq-trumpet': ['Trompete (Orchester)', { hold: 1, a: .02, r: .25, prev: 67, level: 0.5 }],
   'hq-trombone': ['Posaune (Orchester)', { hold: 1, a: .03, r: .3, prev: 50, level: 0.37 }],
   'hq-flute': ['Querflöte (Orchester)', { hold: 1, a: .04, r: .25, prev: 79, level: 0.84 }], 'hq-clarinet': ['Klarinette (Orchester)', { hold: 1, a: .03, r: .25, prev: 64, level: 0.8 }],
-  'hq-oboe': ['Oboe (Orchester)', { hold: 1, a: .03, r: .25, prev: 72, level: 0.63 }], 'hq-bassoon': ['Fagott (Orchester)', { hold: 1, a: .03, r: .25, prev: 48, level: 0.56 }]
+  'hq-oboe': ['Oboe (Orchester)', { hold: 1, a: .03, r: .25, prev: 72, level: 0.63 }], 'hq-bassoon': ['Fagott (Orchester)', { hold: 1, a: .03, r: .25, prev: 48, level: 0.56 }],
+  // Neu in 2.0: weitere Studioklänge aus freien SFZ-Bibliotheken (scripts/fetch-hq.js sfz)
+  'hq-wurli': ['Wurlitzer-E-Piano (Studio)', { r: .3, level: 0.43 }], 'hq-pianet': ['Pianet (Studio)', { r: .2, level: 0.29 }], 'hq-cp80': ['E-Flügel CP80 (Studio)', { r: .35, level: 0.62 }], 'hq-fmpiano': ['FM-Piano (Studio)', { r: .5, level: 0.31 }],
+  'hq-upright': ['Klavier (Studio)', { r: .35, level: 0.44 }], 'hq-softpiano': ['Leises Klavier (Studio)', { r: .5, level: 1.02 }], 'hq-accordion': ['Akkordeon (Studio)', { hold: 1, a: .02, r: .15, level: 0.44 }],
+  'hq-nylon': ['Klassische Gitarre (Studio)', { r: .3, prev: 55, level: 0.56 }], 'hq-steelguitar': ['Westerngitarre (Studio)', { r: .3, prev: 55, level: 1.2 }], 'hq-eclean': ['E-Gitarre clean (Studio)', { r: .25, prev: 55, level: 0.3 }],
+  'hq-edist': ['E-Gitarre verzerrt (Studio)', { hold: 1, a: .002, r: .15, prev: 52, level: 0.36 }], 'hq-ukulele': ['Ukulele (Studio)', { r: .3, prev: 69, level: 0.83 }], 'hq-banjo': ['Banjo (Studio)', { r: .3, prev: 60, level: 0.7099999785423279 }], 'hq-lyre': ['Leier (Studio)', { r: .8, prev: 72, level: 0.98 }],
+  'hq-pickbass': ['E-Bass mit Plektrum (Studio)', { r: .15, prev: 40, level: 0.67 }], 'hq-roundbass': ['E-Bass weich (Studio)', { r: .2, prev: 40, level: 0.74 }],
+  'hq-violin': ['Solovioline (Orchester)', { hold: 1, a: .05, r: .3, prev: 72, level: 0.72 }], 'hq-cello': ['Solocello (Studio)', { hold: 1, a: .06, r: .35, prev: 48, level: 0.73 }], 'hq-cellopizz': ['Cello gezupft (Studio)', { r: .3, prev: 48, level: 1.2000000476837158 }],
+  'hq-bassbow': ['Kontrabass gestrichen (Orchester)', { hold: 1, a: .08, r: .4, prev: 36, level: 1.04 }], 'hq-spicc': ['Streicher kurz (Orchester)', { r: .25, level: 1.05 }], 'hq-trem': ['Streicher Tremolo (Orchester)', { hold: 1, a: .06, r: .5, level: 0.77 }],
+  'hq-tuba': ['Tuba (Orchester)', { hold: 1, a: .03, r: .3, prev: 41, level: 1.23 }], 'hq-sopsax': ['Sopransaxofon (Studio)', { hold: 1, a: .02, r: .2, prev: 72, level: 0.42 }], 'hq-tenorsax': ['Tenorsaxofon (Studio)', { hold: 1, a: .02, r: .2, prev: 60, level: 0.67 }],
+  'hq-erhu': ['Erhu (Studio)', { hold: 1, a: .05, r: .3, prev: 72, level: 1.03 }], 'hq-steeldrum': ['Steeldrum (Studio)', { r: .5, prev: 72, level: 0.53 }], 'hq-hang': ['Handpan (Studio)', { r: 1, prev: 62, level: 0.3499999940395355 }], 'hq-timpani': ['Pauken (Studio)', { r: .8, prev: 48, level: 0.6499999761581421 }],
+  'hq-voice': ['Männerstimme Ah (Studio)', { hold: 1, a: .06, r: .3, prev: 48, level: 0.42 }],
 };
 // Seit 1.9 kommen die GM-Klänge direkt aus der Soundfont (Pegel wie dort), tonejs- und VCSL-Klänge in Stereo und aus besseren Quellen.
 // Damit bestehende Songs gleich laut bleiben, gleicht diese Tabelle jeden Klang auf die gemessene Lautheit der alten Fassung an (dB).
@@ -1920,16 +1931,16 @@ for (const [id, [name, o]] of Object.entries(SAMPLED))
 PRESETS.user = { cat: 'Eigene Samples', name: 'Eigenes Sample', smp: 'user', env: { a: .002, d: 1, s: 1, r: .25 }, cut: 20000, level: .9 };
 // Bibliothek: Synth-Klänge und Aufnahmen stehen gemeinsam nach Instrumentenfamilie sortiert (Reihenfolge = Anzeige)
 const FAMS = [
-  ['Klavier & Tasten', 's_hq-piano piano epiano tines honky wurli toypiano lofikeys clav harpsi s_piano s_upright-piano s_grand-kawai s_upright-knight s_fm-piano s_tx-piano s_harpsichord s_harpsichord-lute s_clavisynth s_gm-epiano s_gm-honky s_gm-clavinet s_gm-egrand s_gm-epiano2 s_gm-brightpiano s_grand-steinway s_harpsichord-french s_harpsichord-italian'],
-  ['Orgel & Akkordeon', 'organ church accordion s_organ s_harmonium s_renaissance-organ s_pipe-organ s_gm-drawbar s_gm-rockorgan s_gm-accordion s_gm-bandoneon s_gm-percorgan'],
-  ['Gitarre & Zupfinstrumente', 's_hq-jazzguitar s_hq-harp guitar harp acgtr nylon egtr dist banjo twelve ukulele mandolin s_guitar-acoustic s_guitar-nylon s_guitar-electric s_harp s_folk-harp s_strumstick s_psaltery-pluck s_gm-guitar-clean s_gm-guitar-muted s_gm-overdrive s_gm-distortion s_gm-banjo s_gm-dulcimer s_gm-harmonics s_gm-guitar-jazz s_concert-harp'],
-  ['Bass', 's_hq-jazzbass s_hq-fingerbass bass ebass sub b808 acid reese upright slap wobble fmbass moog s_bass-electric s_contrabass s_gm-acbass s_gm-fretless s_gm-slap s_gm-pickbass s_gm-synthbass s_gm-synthbass2 s_gm-basslead s_gm-fingerbass s_gm-slap2'],
-  ['Streicher', 's_hq-strings s_hq-pizz strings pizz cello violin tutti s_cello s_violin s_psaltery s_gm-viola s_gm-strings s_gm-tremolo s_gm-pizz s_gm-synthstrings s_gm-strings2 s_gm-synthstrings2'],
-  ['Blechbläser', 's_hq-horn s_hq-trumpet s_hq-trombone brass trumpet synbrass s_trumpet s_trombone s_french-horn s_tuba s_gm-brass s_gm-mutedtpt s_gm-synthbrass s_gm-synthbrass2'],
-  ['Holzbläser & Flöten', 's_hq-altsax s_hq-barisax s_hq-flute s_hq-clarinet s_hq-oboe s_hq-bassoon flute sax clarinet oboe harmonica whistle s_flute s_clarinet s_saxophone s_bassoon s_tenor-sax s_saxello s_harmonica s_harmonica-chrom s_ocarina s_recorder s_bass-recorder s_gm-altosax s_gm-barisax s_gm-oboe s_gm-englhorn s_gm-piccolo s_gm-bottle s_gm-sopsax s_gm-whistle s_soprano-recorder s_tenor-recorder s_ocarina-small'],
-  ['Mallets, Glocken & Pauken', 'celesta marimba vibes musicbox bell glock tubular s_xylophone s_vibraphone s_vibes-soft s_marimba s_balafon s_glockenspiel s_tubular-glock s_tubular-bells s_hand-chimes s_gm-celesta s_gm-musicbox s_gm-crystal s_gm-timpani s_gm-tinkle s_gm-agogo s_gm-woodblock s_gm-taiko s_gm-melodic-tom s_gm-synthdrum s_wine-glasses'],
-  ['Chor & Flächen', 'pad glass choir darkpad shimmer vox s_gm-choir s_gm-oohs s_gm-pad-warm s_gm-pad-halo s_gm-pad-newage s_gm-synthvox s_gm-polysynth s_gm-pad-bowed s_gm-pad-metal s_gm-pad-sweep s_gm-atmosphere s_gm-brightness s_gm-echoes s_gm-scifi s_gm-pad-choir s_gm-rain s_gm-soundtrack s_gm-goblins'],
-  ['Weltmusik', 'sitar koto steeldrum panflute kalimba s_kalimba s_kalimba-tz s_mbira s_nyunga s_dan-tranh s_gm-steeldrum s_gm-sitar s_gm-koto s_gm-shamisen s_gm-shakuhachi s_gm-panflute s_gm-bagpipe s_gm-fiddle s_gm-shanai s_mbira-low'],
+  ['Klavier & Tasten', 's_hq-piano s_hq-upright s_hq-softpiano s_hq-wurli s_hq-cp80 s_hq-pianet s_hq-fmpiano piano epiano tines honky wurli toypiano lofikeys clav harpsi s_piano s_upright-piano s_grand-kawai s_upright-knight s_fm-piano s_tx-piano s_harpsichord s_harpsichord-lute s_clavisynth s_gm-epiano s_gm-honky s_gm-clavinet s_gm-egrand s_gm-epiano2 s_gm-brightpiano s_grand-steinway s_harpsichord-french s_harpsichord-italian'],
+  ['Orgel & Akkordeon', 's_hq-accordion organ church accordion s_organ s_harmonium s_renaissance-organ s_pipe-organ s_gm-drawbar s_gm-rockorgan s_gm-accordion s_gm-bandoneon s_gm-percorgan'],
+  ['Gitarre & Zupfinstrumente', 's_hq-jazzguitar s_hq-harp s_hq-steelguitar s_hq-nylon s_hq-eclean s_hq-edist s_hq-ukulele s_hq-banjo s_hq-lyre guitar harp acgtr nylon egtr dist banjo twelve ukulele mandolin s_guitar-acoustic s_guitar-nylon s_guitar-electric s_harp s_folk-harp s_strumstick s_psaltery-pluck s_gm-guitar-clean s_gm-guitar-muted s_gm-overdrive s_gm-distortion s_gm-banjo s_gm-dulcimer s_gm-harmonics s_gm-guitar-jazz s_concert-harp'],
+  ['Bass', 's_hq-jazzbass s_hq-fingerbass s_hq-pickbass s_hq-roundbass bass ebass sub b808 acid reese upright slap wobble fmbass moog s_bass-electric s_contrabass s_gm-acbass s_gm-fretless s_gm-slap s_gm-pickbass s_gm-synthbass s_gm-synthbass2 s_gm-basslead s_gm-fingerbass s_gm-slap2'],
+  ['Streicher', 's_hq-strings s_hq-pizz s_hq-violin s_hq-cello s_hq-bassbow s_hq-spicc s_hq-trem s_hq-cellopizz strings pizz cello violin tutti s_cello s_violin s_psaltery s_gm-viola s_gm-strings s_gm-tremolo s_gm-pizz s_gm-synthstrings s_gm-strings2 s_gm-synthstrings2'],
+  ['Blechbläser', 's_hq-horn s_hq-trumpet s_hq-trombone s_hq-tuba brass trumpet synbrass s_trumpet s_trombone s_french-horn s_tuba s_gm-brass s_gm-mutedtpt s_gm-synthbrass s_gm-synthbrass2'],
+  ['Holzbläser & Flöten', 's_hq-altsax s_hq-barisax s_hq-flute s_hq-clarinet s_hq-oboe s_hq-bassoon s_hq-sopsax s_hq-tenorsax flute sax clarinet oboe harmonica whistle s_flute s_clarinet s_saxophone s_bassoon s_tenor-sax s_saxello s_harmonica s_harmonica-chrom s_ocarina s_recorder s_bass-recorder s_gm-altosax s_gm-barisax s_gm-oboe s_gm-englhorn s_gm-piccolo s_gm-bottle s_gm-sopsax s_gm-whistle s_soprano-recorder s_tenor-recorder s_ocarina-small'],
+  ['Mallets, Glocken & Pauken', 's_hq-steeldrum s_hq-hang s_hq-timpani celesta marimba vibes musicbox bell glock tubular s_xylophone s_vibraphone s_vibes-soft s_marimba s_balafon s_glockenspiel s_tubular-glock s_tubular-bells s_hand-chimes s_gm-celesta s_gm-musicbox s_gm-crystal s_gm-timpani s_gm-tinkle s_gm-agogo s_gm-woodblock s_gm-taiko s_gm-melodic-tom s_gm-synthdrum s_wine-glasses'],
+  ['Chor & Flächen', 's_hq-voice pad glass choir darkpad shimmer vox s_gm-choir s_gm-oohs s_gm-pad-warm s_gm-pad-halo s_gm-pad-newage s_gm-synthvox s_gm-polysynth s_gm-pad-bowed s_gm-pad-metal s_gm-pad-sweep s_gm-atmosphere s_gm-brightness s_gm-echoes s_gm-scifi s_gm-pad-choir s_gm-rain s_gm-soundtrack s_gm-goblins'],
+  ['Weltmusik', 's_hq-erhu sitar koto steeldrum panflute kalimba s_kalimba s_kalimba-tz s_mbira s_nyunga s_dan-tranh s_gm-steeldrum s_gm-sitar s_gm-koto s_gm-shamisen s_gm-shakuhachi s_gm-panflute s_gm-bagpipe s_gm-fiddle s_gm-shanai s_mbira-low'],
   ['Lead & Synth', 'lead square supersaw pluck arp chip hoover sweep riser s_gm-orchhit s_gm-lead-square s_gm-lead-saw s_gm-calliope s_gm-chiff s_gm-charang s_gm-lead-voice s_gm-fifths'],
   ['Geräusche & Effekte', 's_gm-revcymbal s_gm-seashore s_gm-birds s_gm-applause s_gm-helicopter s_gm-telephone s_gm-gunshot s_gm-breath s_gm-fretnoise']
 ];
@@ -1948,7 +1959,7 @@ function loadSamples(id) {
   // Format 2: { v: 2, z: [[midi, obere Velocity, mp3, Cent, dB], …] } (Stereo, mehrere Anschlagstärken). Cent und dB hat scripts/tune-samples.py
   // gemessen: so weit liegt die Aufnahme neben dem Ton bzw. so viel lauter oder leiser muss sie werden, um zu den Nachbartönen zu passen.
   s.wait = (smpRaw[id] ? Promise.resolve() : loadScript('samples/' + id + '.js'))
-    .then(() => { const raw = smpRaw[id], v2 = raw.v === 2; s.v2 = v2; s.multi = v2 && new Set(raw.z.map(x => x[1])).size > 1; return Promise.all((v2 ? raw.z : Object.entries(raw)).map(async ([m, a, b, ct, db]) => ({ m: +m, vh: v2 ? a : 1, ct: ct || 0, g: Math.pow(10, (db || 0) / 20), buf: await smpDec.decodeAudioData(unb64(v2 ? b : a).buffer) }))); })
+    .then(() => { const raw = smpRaw[id], v2 = raw.v === 2; s.v2 = v2; s.vhs = v2 ? [...new Set(raw.z.map(x => x[1]))].sort((a, b) => a - b) : [1]; s.multi = s.vhs.length > 1; return Promise.all((v2 ? raw.z : Object.entries(raw)).map(async ([m, a, b, ct, db]) => ({ m: +m, vh: v2 ? a : 1, ct: ct || 0, g: Math.pow(10, (db || 0) / 20), buf: await smpDec.decodeAudioData(unb64(v2 ? b : a).buffer) }))); })
     .then(z => { z.sort((a, b) => a.m - b.m || a.vh - b.vh); const hold = SAMPLED[id]?.[1].hold; z.forEach(x => { if (!s.v2) peakNorm(x.buf); x.off = hold ? swellIn(x.buf) : leadIn(x.buf); if (hold) loopZone(x); }); s.zones = z; delete smpRaw[id]; })
     .catch(e => { smpSets.delete(id); toast(`Die Samples für „${SAMPLED[id]?.[0] || id}“ ließen sich nicht laden.`); throw e; });
   return s.wait;
@@ -1971,8 +1982,11 @@ function swellIn(buf) {
 // möglichst genau so aussieht wie am Ende (gleiche Phase, gleiche Stelle im Vibrato): sonst löschen sich beide Stücke in der Überblendung
 // teilweise aus und der Ton pumpt bei jedem Durchlauf. Wird der Ton im Lauf der Schleife leiser, gleicht eine Pegelkurve das aus.
 function loopZone(z) {
-  const sr = z.buf.sampleRate, len = z.buf.length, off = Math.floor(z.off * sr), le = Math.floor(len - .3 * sr), l0 = Math.floor(Math.max(off + .25 * sr, len * .4));
-  const C = z.buf.numberOfChannels, d0 = z.buf.getChannelData(0), W = Math.floor(.08 * sr);
+  const sr = z.buf.sampleRate, len = z.buf.length, off = Math.floor(z.off * sr), C = z.buf.numberOfChannels, d0 = z.buf.getChannelData(0), W = Math.floor(.08 * sr);
+  // Hört der Spieler vor dem Ende der Aufnahme auf, darf das Ausklingen nicht mit in die Schleife: Ende dort, wo der Ton noch voll klingt
+  const B = Math.floor(.05 * sr), lv = []; for (let i = off; i + B <= len; i += B) { let v = 0; for (let k = i; k < i + B; k += 3) v += d0[k] * d0[k]; lv.push(Math.sqrt(v)); }
+  const mid = lv.slice(4, Math.max(5, Math.ceil(lv.length * .6))).sort((a, b) => a - b), full = (mid[mid.length >> 1] || 0) * .6; let last = lv.length - 1; while (last > 18 && lv[last] < full) last--;
+  const le = Math.floor(Math.min(len - .3 * sr, off + (last - 1) * B)), l0 = Math.floor(Math.max(off + .25 * sr, off + (le - off) * .4));
   if (le <= l0 || l0 - W <= off) return;
   // Mitte aus allen Kanälen, für die grobe Suche auf ein Viertel verkleinert
   const mono = i => { let v = 0; for (let c = 0; c < C; c++) v += c ? z.buf.getChannelData(c)[i] : d0[i]; return v; };
@@ -2040,7 +2054,12 @@ function samplerOn(tr, P_, dest, midi, time, vel, tw) {
   const inR = zones.filter(x => x.lo != null && x.lo <= midi && midi <= x.hi), cand = inR.length ? inR : zones;
   let z = cand[0]; for (const x of cand) if (Math.abs(x.m - midi) < Math.abs(z.m - midi)) z = x;
   // Mehrere Anschlagstärken: die passende Aufnahme für diese Velocity, bei mehreren gleichen abwechselnd
-  if (v2) { const lay = cand.filter(x => x.m === z.m), top = lay.find(x => x.vh >= vel - 1e-6) || lay.at(-1), same = lay.filter(x => x.vh === top.vh), k = P_.smp + '|' + z.m + '|' + top.vh, n = (rrNext.get(k) || 0) + 1; rrNext.set(k, n); z = same[n % same.length]; }
+  if (v2) {
+    // Anschlagstufe zuerst: Fehlt sie genau an diesem Ton, lieber einen etwas entfernteren Ton derselben Stufe nehmen als eine ganz andere Lautstärke
+    const vh = set.vhs.find(v => v >= vel - 1e-6) ?? set.vhs.at(-1), d0 = Math.abs(z.m - midi); let y = null; for (const x of cand) if (x.vh === vh && (!y || Math.abs(x.m - midi) < Math.abs(y.m - midi))) y = x;
+    if (!y || Math.abs(y.m - midi) > d0 + 4) { const lay = cand.filter(x => x.m === z.m); y = lay.find(x => x.vh >= vel - 1e-6) || lay.at(-1); }
+    const same = cand.filter(x => x.m === y.m && x.vh === y.vh), k = P_.smp + '|' + y.m + '|' + y.vh, n = (rrNext.get(k) || 0) + 1; rrNext.set(k, n); z = same[n % same.length];
+  }
   const am = Math.pow(4, tw.attack || 0), rm = Math.pow(4, tw.release || 0), cm = Math.pow(4, tw.bright || 0);
   const a = P_.env.a * am, r = P_.env.r * rm, src = ctx.createBufferSource(), filt = ctx.createBiquadFilter(), g = ctx.createGain();
   src.buffer = z.buf; src.playbackRate.value = Math.pow(2, (midi - z.m - (z.ct || 0) / 100) / 12);
