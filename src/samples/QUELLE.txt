@@ -4,6 +4,7 @@ Lizenz der Samples: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 Die Aufnahmen stammen laut Projekt aus gemeinfreien Quellen.
 
 Für Klangwerk gekürzt, in Mono und mit 64 kbit/s neu kodiert (scripts/fetch-samples.js).
+Seit Sound Groot 1.9 aus den WAV-Originalen mit 96 kbit/s (scripts/fetch-hq.js tonejs).
 
 Drum-Samples (drums-*.js) aus "drum-machines" von smpldsnds
 https://github.com/smpldsnds/drum-machines
@@ -26,6 +27,8 @@ vorgerendert als MP3 im Projekt "midi-js-soundfonts" von Benjamin Gleitzman
 https://github.com/gleitz/midi-js-soundfonts
 Lizenz laut Projekt: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/us/)
 Für Sound Groot etwa alle vier Halbtöne ein Ton, gekürzt, in Mono und mit 56 kbit/s neu kodiert (scripts/fetch-gm.js).
+Seit Sound Groot 1.9 direkt aus der Datei FluidR3_GM.sf2 (Debian/Ubuntu-Paket fluid-soundfont-gm, Lizenz laut Paket: MIT)
+mit fluidsynth gerendert: Stereo, ohne Hall/Chorus, teils zwei Anschlagstärken, 128 kbit/s (scripts/fetch-hq.js gm).
 
 Drumkits drums-drumtraks.js (Sequential Circuits Drumtraks) und drums-808mini.js ebenfalls aus
 "drum-machines" von smpldsnds (siehe oben, gemeinfrei).
@@ -43,9 +46,8 @@ gespielt von Austin McMahon) https://github.com/sfzinstruments/virtuosity_drums
 Lizenz: CC0 1.0 (gemeinfrei)
 
 drums-hqrock.js: "Big Rusty Drums" von Karoryfer Samples https://github.com/sfzinstruments/karoryfer.big-rusty-drums
-hq-fingerbass.js: "Growlybass" (Squier Jazz Bass), hq-altsax.js: "Weresax" (Altsaxofon), hq-barisax.js: "Bear Sax"
-(Conn-Baritonsaxofon von 1926), hq-jazzguitar.js: "Black And Green Guitars" (Gretsch Anniversary), alle von Karoryfer Samples
-https://github.com/sfzinstruments (karoryfer.growlybass, karoryfer.weresax, karoryfer.bear-sax, karoryfer.black-and-green-guitars)
+hq-fingerbass.js: "Growlybass" (Squier Jazz Bass), hq-altsax.js: "Weresax" (Altsaxofon), hq-jazzguitar.js: "Black And Green Guitars" (Gretsch Anniversary), alle von Karoryfer Samples
+https://github.com/sfzinstruments (karoryfer.growlybass, karoryfer.weresax, karoryfer.black-and-green-guitars)
 Lizenz: CC0 1.0 (gemeinfrei)
 
 hq-jazzbass.js: Kontrabass (Otto Rubner, 1958), gespielt und aufgenommen von D. Smolken
@@ -56,3 +58,28 @@ hq-strings.js, hq-pizz.js, hq-horn.js, hq-trumpet.js, hq-trombone.js, hq-flute.j
 hq-bassoon.js, hq-harp.js: "VS Chamber Orchestra: Community Edition" (VSCO 2 CE) von Versilian Studios
 (Sam Gossner, Simon Dalzell, Elan Hickler) https://github.com/sgossner/VSCO-2-CE
 Lizenz: CC0 1.0 (gemeinfrei)
+
+Studioklänge aus SFZ-Bibliotheken (Sound Groot 2.0), mit sfizz gespielt und in einzelne Töne geschnitten (scripts/fetch-hq.js sfz, sfzkits):
+
+hq-wurli.js, hq-pianet.js, hq-cp80.js: "E-Pianos" von Greg Sullivan (http://www.sullivang.net/), SFZ von kinwie
+https://github.com/sfzinstruments/GregSullivan.E-Pianos - Lizenz: CC-BY 3.0
+hq-softpiano.js: "Headroom Piano" (Yamaha C3) von Bengt Nilsson, SFZ von kinwie
+https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano - Lizenz: CC-BY 4.0
+hq-sopsax.js, hq-tenorsax.js, hq-barisax.js: "MTG Solo Saxophones" der Music Technology Group (Freesound-Pakete), SFZ von kinwie
+https://github.com/sfzinstruments/MTG.SoloSax - Lizenz: CC-BY 4.0
+drums-hqpop.js: "Naked Drums" von Wilkinson Audio, SFZ von kinwie
+https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums - Lizenz: CC-BY 4.0
+drums-hqroom.js: "DRSKit" vom DrumGizmo-Team und Jes Eiler (DRSDrums) https://github.com/sfzinstruments/DrumGizmo.DRSKit - Lizenz: CC-BY 4.0
+drums-hqmetal.js: "MuldjordKit" vom DrumGizmo-Team https://github.com/sfzinstruments/DrumGizmo.MuldjordKit - Lizenz: CC-BY 4.0
+hq-steeldrum.js: "jSteelDrum" von Jeff Learman https://github.com/sfzinstruments/jlearman.SteelDrum - Unlicense (gemeinfrei)
+
+Gemeinfrei (CC0 1.0):
+hq-upright.js, hq-fmpiano.js, hq-accordion.js, hq-nylon.js, hq-eclean.js, hq-edist.js, hq-ukulele.js, hq-pickbass.js, hq-hang.js,
+hq-timpani.js: FreePats https://github.com/freepats (upright-piano-KW, fm-piano1, button-accordion-HN, spanish-classical-guitar,
+electric-guitar-FSBS-clean, electric-guitar-FSBS-dist1, ukulele1, electric-bass-YR, hang-D-minor, timpani)
+hq-steelguitar.js, hq-roundbass.js, hq-cello.js, hq-cellopizz.js, hq-voice.js, hq-banjo.js, hq-lyre.js, hq-erhu.js, drums-hqbody.js:
+Karoryfer Samples und Mitwirkende https://github.com/sfzinstruments (karoryfer.shinyguitar, karoryfer.pastabass, karoryfer-bigcat.cello,
+legato_vocal_tutorial, ganjo, cithara-barbarica, aliexpress-erhu, body_percussion)
+hq-violin.js, hq-bassbow.js, hq-spicc.js, hq-trem.js, hq-tuba.js: VSCO 2 CE (siehe oben)
+
+Die Töne aller Instrumente sind von scripts/tune-samples.py nachgestimmt und in der Lautstärke angeglichen (Bearbeitung).

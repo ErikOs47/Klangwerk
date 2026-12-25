@@ -2,7 +2,7 @@
 const fs = require('fs'), D = __dirname + '/out/';
 const lufs = f => require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-']).stderr.toString().split('Summary:').pop().match(/I:\s+(-?[\d.]+) LUFS/)?.[1];
 module.exports = async p => {
-  for (const k of ['song', 'keys', 'jazz', 'orchester', 'beat', 'elektro', 'demo']) {
+  for (const k of ['song', 'keys', 'jazz', 'soul', 'orchester', 'beat', 'elektro', 'demo']) {
     await p.click('#bFile'); await p.click('[data-file="new"]'); await p.click(`[data-tpl="${k}"]`); await p.waitForTimeout(600);
     const P = await p.evaluate(() => JSON.parse(localStorage.getItem('klangwerk.project')));
     // Ohne Noten: in jede Instrument-Spur ein paar Akkordtöne legen, damit man etwas hört

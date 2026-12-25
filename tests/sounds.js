@@ -9,7 +9,7 @@ function wav(file) {
 const lufs = f => require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-']).stderr.toString().split('Summary:').pop();
 module.exports = async p => {
   const proj = async () => { await p.waitForTimeout(300); return p.evaluate(() => JSON.parse(localStorage.getItem('klangwerk.project'))); };
-  const load = async P => { fs.writeFileSync(D + 'snd.soundgroot.json', JSON.stringify({ format: 'klangwerk', project: P, audio: {} })); await p.locator('#projIn').setInputFiles(D + 'snd.soundgroot.json'); await p.waitForTimeout(900); };
+  const load = async P => { fs.writeFileSync(D + 'snd' + process.pid + '.soundgroot.json', JSON.stringify({ format: 'klangwerk', project: P, audio: {} })); await p.locator('#projIn').setInputFiles(D + 'snd' + process.pid + '.soundgroot.json'); await p.waitForTimeout(900); };
   const exp = async name => { await p.keyboard.press('Control+e'); await p.waitForTimeout(250); await p.locator('#xFmt').selectOption('wav32'); await p.locator('#xNorm').selectOption('off'); const dl = p.waitForEvent('download', { timeout: 120000 }); await p.locator('#xGo').click(); const d = await dl; await d.saveAs(D + name); await p.waitForTimeout(300); return D + name; };
   await p.click('#bFile'); await p.click('[data-file="new"]'); await p.click('[data-tpl="leer"]'); await p.waitForTimeout(300);
   const base = await proj();
@@ -29,7 +29,7 @@ module.exports = async p => {
       const h16 = blank(); h16.hat = Array(16).fill(.9); t.regions.push(reg('rhh', 'hh', t.regions.length * 4, h16));
       P.tracks = [t];
       await load(P);
-      const f = await exp('kit.wav'), w = wav(f), sr = 44100, out = [];
+      const f = await exp('kit' + process.pid + '.wav'), w = wav(f), sr = 44100, out = [];
       t.regions.filter(x => x.id !== 'rhh').forEach((x, i) => { const a = Math.round(x.start * .5 * sr), b = a + sr; out.push(`${x.name}${x.id.endsWith('p') ? '·p' : '·f'} ${(20 * Math.log10(rms(w.L, a, b) + 1e-9)).toFixed(0)}`); });
       // Hi-Hat-16tel: unterscheiden sich die Schläge? (Varianten)
       const a0 = Math.round(t.regions.at(-1).start * .5 * sr), seg = Math.round(.125 * sr), hh = Array.from({ length: 8 }, (_, k) => w.L.subarray(a0 + k * seg, a0 + k * seg + 2000));
@@ -45,7 +45,7 @@ module.exports = async p => {
     const notes = []; let s = 0; for (const m of [36, 48, 60, 72, 84]) for (const v of [.25, .55, .95]) { notes.push({ p: m, s, l: 1.5, v }); s += 2; }
     t.regions = [{ id: 'rn', name: 'n', start: 0, len: s + 4, notes }]; P.tracks = [t];
     await load(P);
-    const f = await exp('inst.wav'), w = wav(f), sr = 44100;
+    const f = await exp('inst' + process.pid + '.wav'), w = wav(f), sr = 44100;
     const L = lufs(f).match(/I:\s+(-?[\d.]+) LUFS/)?.[1], pk = Math.max(...[w.L, w.R].map(x => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)));
     const lv = notes.map(n => { const a = Math.round(n.s * .5 * sr); return 20 * Math.log10(rms(w.L, a, a + Math.round(.5 * sr)) + 1e-9); });
     let st2 = 0, e2 = 0; for (let i = 0; i < w.L.length; i++) { st2 += (w.L[i] - w.R[i]) ** 2; e2 += w.L[i] ** 2; }

@@ -4,3 +4,4 @@ release/
 build/
 native/vst3host/.sdk/
 tests/out/
+__pycache__/
