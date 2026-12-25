@@ -32,11 +32,12 @@ Tests (siehe Abschnitt 6): `bash tests/run-all.sh`, `node tests/lint.js`, `xvfb-
 | `src/app.html` | **Die gesamte App** (~8 400 Zeilen): HTML, CSS und ein großes `<script>` (IIFE). Kein Framework, kein Bundler. Abschnitte sind mit `// ================= Name =================` markiert (`grep -n "^// =====" src/app.html`). |
 | `src/sw.js` | Service Worker. `__VERSION__`, `__SHELL__`, `__SAMPLES__` werden von `scripts/build.js` ersetzt. Shell-Cache pro Version, Sound-Cache mit Hash-Schlüssel. |
 | `src/splash.html` | Startbildschirm (Electron). |
-| `src/samples/*.js` | Instrument-/Drum-Samples als JS (setzen `KW_SMP`), Herkunft und Lizenzen in `src/samples/QUELLE.txt`. Werden lazy geladen. Format 1: `{midi: mp3}` (mono, eine Stärke, wird auf Spitze normalisiert). Format 2 (`hq-*.js`, `drums-hq*.js`): `{v:2, z:[[midi, obereVelocity, mp3]…]}` bzw. `{v:2, p:{kick:[[obereVelocity,[mp3…]]…]}}` – Stereo, Anschlagstufen, Round Robin, Pegel wie aufgenommen. |
+| `src/samples/*.js` | Instrument-/Drum-Samples als JS (setzen `KW_SMP`), Herkunft und Lizenzen in `src/samples/QUELLE.txt`. Werden lazy geladen. Format 1: `{midi: mp3}` (mono, eine Stärke, wird auf Spitze normalisiert). Format 2 (`hq-*.js`, `drums-hq*.js`): `{v:2, z:[[midi, obereVelocity, mp3, cent, dB]…]}` bzw. `{v:2, p:{kick:[[obereVelocity,[mp3…]]…]}}` – Stereo, Anschlagstufen, Round Robin, Pegel wie aufgenommen. |
 | `src/plugins/` | WAM-2.0-Plugins: fremde (delay, distortion, simpleEQ, synth101, modal; Lizenz `LICENSE.txt`) und **eigene** in `src/plugins/sg/` (13 Effekte, gemeinsamer AudioWorklet `core.js` → Prozessor `sg-fx`). |
 | `src/vendor/` | `wam-sdk.js`, `lame.min.js` (MP3) mit Lizenzen. |
 | `scripts/build.js` | Baut `dist/`: kopiert, setzt `SG_VERSION` aus `package.json`, erzeugt SHELL- (vorab gecacht, inkl. `plugins/sg`) und SAMPLES-Liste. |
-| `scripts/fetch-*.js` | Holen/erzeugen Sounds (VCSL, GM-Soundfont, Drumkits) und Fremd-Plugins. Nur bei Sound-Updates nötig. `fetch-plugins.js` darf `plugins/sg` **nicht** löschen. `fetch-hq.js` baut die Studio-Klänge (Format 2) aus sfzinstruments/VSCO-2 (Git-Partial-Clone, nur gebrauchte Dateien; Cache `$SG_HQ_CACHE`), mischt Drum-Mikrofone und gleicht Kit-Pegel an (`MIXDB`). Upgrades bestehender Klänge: `fetch-hq.js gm` (rendert `gm-*.js` mit `fluidsynth` aus `/usr/share/sounds/sf2/FluidR3_GM.sf2`, apt `fluidsynth fluid-soundfont-gm`; Tabelle aus `fetch-gm.js`), `tonejs`, `vcsl`, `vcslkits`. Nach neuem Rendern GM-Lautheit alt/neu mit `tests/sounds.js` messen und `GM_TRIM` in `app.html` anpassen. |
+| `scripts/fetch-*.js` | Holen/erzeugen Sounds (VCSL, GM-Soundfont, Drumkits) und Fremd-Plugins. Nur bei Sound-Updates nötig. `fetch-plugins.js` darf `plugins/sg` **nicht** löschen. `fetch-hq.js` baut die Studio-Klänge (Format 2) aus sfzinstruments/VSCO-2 (Git-Partial-Clone, nur gebrauchte Dateien; Cache `$SG_HQ_CACHE`), mischt Drum-Mikrofone und gleicht Kit-Pegel an (`MIXDB`). Upgrades bestehender Klänge: `fetch-hq.js gm` (rendert `gm-*.js` mit `fluidsynth` aus `/usr/share/sounds/sf2/FluidR3_GM.sf2`, apt `fluidsynth fluid-soundfont-gm`; Tabelle aus `fetch-gm.js`), `tonejs`, `vcsl`, `vcslkits`. Neue SFZ-Bibliotheken: Zeile in `SFZ`/`SFZKITS` ergänzen, dann `fetch-hq.js sfz:<id>` (braucht `sfizz_render`, `$SG_SFIZZ`; aus github.com/sfztools/sfizz mit `-DSFIZZ_RENDER=ON` bauen). Nach neuem Rendern GM-Lautheit alt/neu mit `tests/sounds.js` messen und `GM_TRIM` in `app.html` anpassen. |
+| `scripts/tune-samples.py` | Misst Stimmung und Lautstärke jedes Tons und schreibt `cent`/`dB` in die Format-2-Dateien (Audio bleibt unverändert, beliebig wiederholbar; `--dry` misst nur). **Nach jedem Neubau eines Instruments laufen lassen.** Braucht numpy, ffmpeg. |
 | `main.js` | Electron-Hauptprozess: Fenster, Dateisystem-Brücke (`sgfs:*`), VST-Verwaltung (`vst:*`), CPU (`sys:cpu`). |
 | `preload.js` | `contextBridge`: `window.sgfs`, `window.sgvst`, `window.sgsys`. Die Seite hat **keinen** Node-Zugriff. |
 | `native/vst3host/` | `sg-vst3host.cpp`: eigener Plugin-Host-Prozess (ein Plugin pro Prozess) für VST3 und VST2. `vst2abi.h` = eigene Beschreibung der VST2-Binärschnittstelle (**kein Steinberg-SDK-Code für VST2**). Tests + Test-Plugins in `test/`. |
@@ -104,7 +105,7 @@ region = { id, start, len (in Beats), name, … }
 5. **localStorage-Limit** (~5 MB) für das Projekt-JSON; sehr große MIDI-/Drum-Projekte können an die Grenze kommen.
 6. **VST:** nur 64-Bit; Shell-Plugins (mehrere Effekte in einer .dll, z. B. Waves) und Dongle-Kopierschutz können scheitern; kein Sidechain-Eingang für Plugins; Live-Audio hat zusätzliche Pufferlatenz (`vstLat`, wächst bei Aussetzern bis 4×). **Nur unter Wine und mit eigenen Test-Plugins getestet, nie auf echtem Windows mit Fremd-Plugins.**
 7. **iPhone nie auf echtem Gerät getestet** (nur emuliert in Chromium). Safari-Eigenheiten (AudioContext-Freigabe, Speicherdruck, Service-Worker-Updates) sind ungeprüft.
-8. **Größe der Klänge**: alle Samples zusammen ~207 MB (Git-Historie wächst mit jedem Neu-Rendern). **Tempowechsel springen** (keine Rampen). Audio ohne „Folgt dem Songtempo“ behält seine Länge in Sekunden; die Wellenform solcher Regionen wird über Tempowechsel hinweg nur angenähert gezeichnet. Studio-Klänge sind groß (Flügel ~11 MB, Format 2) – erster Abruf am Handy dauert.
+8. **Größe der Klänge**: alle Samples zusammen ~315 MB (Git-Historie wächst mit jedem Neu-Rendern). **Tempowechsel springen** (keine Rampen). Audio ohne „Folgt dem Songtempo“ behält seine Länge in Sekunden; die Wellenform solcher Regionen wird über Tempowechsel hinweg nur angenähert gezeichnet. Studio-Klänge sind groß (Flügel ~11 MB, Format 2) – erster Abruf am Handy dauert.
 9. Ein Drum-Pattern hat genau eine Taktart; MIDI-importierte Drums werden an Taktartwechseln nicht geteilt.
 10. Aufnahme-Latenz wird automatisch geschätzt (`outLatency() + 12 ms`); auf manchen Geräten muss der Nutzer manuell korrigieren.
 11. Lint: 0 Fehler, 0 Warnungen.
@@ -114,7 +115,7 @@ region = { id, start, len (in Beats), name, … }
 
 ## 5. Offene To-dos
 
-- [ ] PR für 1.8.0 mergen → prüfen, ob `windows.yml` das Release v1.8.0 baut (v1.7.1 wurde erfolgreich gebaut). Die Zip wird durch die Studio-Klänge rund 50 MB größer.
+- [ ] PR für 2.0.0 (enthält auch 1.9.0, das nie auf `main` kam) mergen → prüfen, ob `windows.yml` das Release v2.0.0 baut.
 - [ ] Allmähliche Tempoübergänge (Rampen) in der Tempo-Karte.
 - [ ] Regionen loopen durch Ziehen an der oberen rechten Ecke.
 - [ ] Mehrfachauswahl von Regionen.
@@ -138,6 +139,7 @@ Ergebnisse/Downloads landen in `tests/out/` (ignoriert).
 | `tests/timing.js`, `swing.js`, `lat.js`, `mute.js`, `tempo.js` | Export samplegenau (Anschläge, Swing, Gruppen-Latenz, Stumm/Solo, Tempowechsel inkl. Lineal-Bedienung, Abspielen, MIDI, gedehntes Audio). |
 | `tests/templates.js` | Öffnet jede Vorlage, spielt und exportiert sie (Lautheit, Fehler). |
 | `tests/sounds.js` | Rendert Instrumente/Kits einzeln: LUFS, Spitze, Stereo, Pegel je Anschlagstufe (`SG_SOUNDS="s_hq-piano kit:s_hqjazz"`). |
+| `tests/tuning.js` | Stimmung, Lautstärkesprünge und Schleifen im Export (`SG_SOUNDS`, `SG_RANGE="40-84"`). |
 | `tests/export.js` | Alle Formate + Normalisierung (braucht `ffmpeg`/`ffprobe`). |
 | `tests/undo.js`, `file.js`, `freeze.js`, `rec.js`, `sig.js`, `audio.js`, `sidechain.js`, `pwa.js`, `phone.js` | Undo/Redo, Projektdateien (auch kaputte), Einfrieren, Aufnahme/Takes, Taktartwechsel, Audio-Editor, Sidechain, Offline, Handy. |
 | `node tests/lint.js` | ESLint über App, Service Worker, Electron, Effekt-Worklet. Einmalig `npm i --no-save eslint@9 globals`. |

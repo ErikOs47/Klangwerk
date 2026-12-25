@@ -295,6 +295,18 @@ Kompletter Test der App (Bedienung am PC und am Handy, Zufallsbedienung mit übe
 - Alle Klänge zusammen jetzt rund 207 MB (vorher 114 MB). Geladen wird weiterhin nur, was ein Song benutzt; „Alle Sounds offline speichern“ und die Windows-Zip werden entsprechend größer
 - Erzeugt mit `node scripts/fetch-hq.js gm | tonejs | vcsl | vcslkits` und `node scripts/fetch-drums.js`
 
+## Version 2.0 (fertig): Klänge gestimmt, gleichmäßig und 34 neue Studioklänge
+
+- **Jeder Ton gemessen und gestimmt**: Von 3.320 messbaren Tönen lagen 424 mehr als 15 Cent neben der Tonhöhe. `scripts/tune-samples.py` misst jeden Ton (Messfehler an künstlichen Tönen unter 1 Cent) und schreibt die Korrektur in die Datei, ohne das Audio neu zu kodieren. Klaviere behalten ihre natürliche Spreizung
+- **Gleichmäßige Lautstärke**: Sprünge zwischen Nachbartönen (bis 17 dB) sind ausgeglichen, die Anschlagstufen gehen ohne Loch ineinander über
+- **Lange Töne pumpen nicht mehr**: Die Schleife sucht sich die Stelle mit derselben Wellenform und endet, bevor der Spieler aufhört. Tuba: Einbruch von 36 auf 1 dB, Altsaxofon: 2,7 auf 0,3 dB
+- **Behobene Fehler aus 1.8**: einzelne Töne von Fagott, Klarinette, Oboe und Streichern lagen auf der falschen Taste; fehlte eine Anschlagstufe an einem Ton, sprang die Lautstärke
+- **30 neue Instrumente**: Wurlitzer-E-Piano, Pianet, E-Flügel CP80, FM-Piano, Klavier, leises Klavier, Akkordeon, klassische Gitarre, Westerngitarre, E-Gitarre clean und verzerrt, Ukulele, Banjo, Leier, E-Bass mit Plektrum, weicher E-Bass, Solovioline, Solocello, Cello gezupft, Kontrabass gestrichen, Streicher kurz und Tremolo, Tuba, Sopran- und Tenorsaxofon, Erhu, Steeldrum, Handpan, Pauken, Männerstimme. Das Baritonsaxofon kommt aus einer besseren Quelle
+- **4 neue Drumkits**: Pop-Kit, trockenes Studio-Kit, Metal-Kit, Körper-Percussion (je vier Anschlagstärken mit drei Varianten)
+- Neue Vorlage „Soul-Band“
+- Neuer Test `tests/tuning.js` (Stimmung, Gleichmäßigkeit und Schleifen im fertigen Export); `tests/run-all.sh` läuft jetzt auf vier Spuren gleichzeitig
+- Grenzen: gemessen, nicht angehört. Alle Klänge zusammen rund 315 MB (vorher 207); geladen wird nur, was ein Song benutzt
+
 ## Grundsatz
 
 Jedes Update bringt auch neue Sounds mit.
@@ -305,7 +317,7 @@ Jedes Update bringt auch neue Sounds mit.
 
 ## Starten
 
-- Windows: `SoundGroot-1.9.0-win.zip` entpacken (von der Seite „Releases“ auf GitHub), `Sound Groot.exe` starten
+- Windows: `SoundGroot-2.0.0-win.zip` entpacken (von der Seite „Releases“ auf GitHub), `Sound Groot.exe` starten
 - iPhone/Browser: https://erikos47.github.io/Klangwerk/ öffnen, dann „Zum Home-Bildschirm“
 - Entwicklung: `npm install`, dann `npm start`
 - Windows-Build: `npm run dist:win`

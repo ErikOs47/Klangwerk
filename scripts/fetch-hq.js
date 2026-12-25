@@ -351,20 +351,26 @@ async function cutNotes(id, prog, notes, dur, render) {
   }).filter(z => peakOf(z.chs) > 1e-4);
 }
 // Drumkits aus SFZ-Bibliotheken: fertige Stereo-Mischung aller Mikrofone, vier Anschlagstärken mit je drei Varianten
-// id: [Repo, SFZ-Datei, { Instrument: [Taste, Länge in s] }]
+// id: [Repo, SFZ-Datei, { Instrument: [Taste, Länge in s] }, Hochpass in Hz (gegen Trittschall und Rumpeln)]
 const SFZKITS = {
   hqpop: ['sfzinstruments/WilkinsonAudio.NakedDrums', 'Wilkinson Audio/Naked Drums/User/Naked Drums GM.sfz', { kick: [36, 1], snare: [38, 1.1], clap: [40, 1.1], rim: [37, .7], hat: [42, .6], ohat: [46, 2], tom: [43, 1.8], conga: [48, 1.4], crash: [49, 3.5], ride: [51, 3], cow: [53, 2] }],
   hqmetal: ['sfzinstruments/DrumGizmo.MuldjordKit', 'DrumGizmo/MuldjordKit/Stereo/DrumGizmo MuldjordKit.sfz', { kick: [36, 1], snare: [38, 1.1], rim: [37, .8], hat: [42, .6], ohat: [46, 2], tom: [41, 2], conga: [48, 1.5], crash: [49, 3.5], ride: [51, 3], cow: [53, 2], clap: [52, 2.5] }],
   hqroom: ['sfzinstruments/DrumGizmo.DRSKit', 'DrumGizmo/DRSKit/Stereo/DrumGizmo DRSKit (N).sfz', { kick: [36, 1], snare: [38, 1.2], clap: [40, 1.2], rim: [37, .8], hat: [42, .6], ohat: [46, 2], tom: [41, 2], conga: [47, 1.6], crash: [49, 3.5], ride: [51, 3], cow: [53, 2] }],
-  hqbody: ['sfzinstruments/body_percussion', 'Programs/body.sfz', { kick: [40, .6], snare: [61, .5], clap: [60, .5], hat: [56, .35], ohat: [58, .35], tom: [44, .5], conga: [46, .5], rim: [52, .4], cow: [53, .4], crash: [49, .5], ride: [51, .4], shaker: [36, .4] }]
+  hqbody: ['sfzinstruments/body_percussion', 'Programs/body.sfz', { kick: [40, .6], snare: [61, .5], clap: [60, .5], hat: [56, .35], ohat: [58, .35], tom: [44, .5], conga: [46, .5], rim: [52, .4], cow: [53, .4], crash: [49, .5], ride: [51, .4], shaker: [36, .4] }, 70]
 };
+// Butterworth-Hochpass 2. Ordnung
+function highpass(d, f) {
+  const w = Math.tan(Math.PI * f / SR), n = 1 / (1 + Math.SQRT2 * w + w * w), a1 = 2 * (w * w - 1) * n, a2 = (1 - Math.SQRT2 * w + w * w) * n, o = new Float32Array(d.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < d.length; i++) { const y = n * (d[i] - 2 * x1 + x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = d[i]; y2 = y1; y1 = y; o[i] = y; } return o;
+}
 async function renderSfzKits(only) {
   const bin = process.env.SG_SFIZZ || 'sfizz_render';
-  await pool(Object.entries(SFZKITS).filter(([id]) => !only.length || only.includes(id)), 2, async ([id, [slug, file, map]]) => {
+  await pool(Object.entries(SFZKITS).filter(([id]) => !only.length || only.includes(id)), 2, async ([id, [slug, file, map, hp = 28]]) => {
     const r = repo(slug), sfz = path.join(r.dir, file), notes = []; let t = .5; if (!fs.existsSync(sfz)) execFileSync('git', ['-C', r.dir, 'checkout', '-q', 'HEAD', '--', '.']);
     for (const [k, [m, d]] of Object.entries(map)) for (const [v, vh] of [[34, .3], [66, .55], [96, .8], [122, 1]]) for (let i = 0; i < 3; i++) { notes.push({ m, v, vh, t, d, k }); t += d + .8; }
     const z = await cutNotes(id, 0, notes, 0, (mid, wav) => run(bin, ['--sfz', sfz, '--midi', mid, '--wav', wav, '-s', String(SR), '-q', '8', '-p', '128', '--float'])), pieces = {};
     for (const x of z) (pieces[Object.keys(map).find(k => map[k][0] === x.m)] ||= []).push({ ...x, fade: x.maxSec > 1.5 ? .4 : .08 });
+    for (const x of Object.values(pieces).flat()) x.chs = x.chs.map(d => highpass(d, hp));
     writeKit(id, pieces, 160);
   });
 }
