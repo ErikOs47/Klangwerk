@@ -154,14 +154,17 @@ async function inst(r, hits, { maxSec, fade, check, every = 1, lo, hi } = {}) {
   // Ausdünnen: nur jede n-te gesampelte Tonhöhe
   const ms = [...new Set(hits.map(h => h.m))].sort((a, b) => a - b), keep = new Set(ms.filter((_, i) => i % every === 0 || i === ms.length - 1));
   const sel = hits.filter(h => keep.has(h.m));
-  return (await pool(sel.filter(h => h.m >= (lo ?? 0) && h.m <= (hi ?? 127)), 6, async h => {
+  const got = await pool(sel.filter(h => h.m >= (lo ?? 0) && h.m <= (hi ?? 127)), 6, async h => {
     const ms_ = typeof maxSec === 'function' ? maxSec(h.m) : maxSec;
-    const chs = await decode(r, h.f, ms_);
-    let m = h.m;
-    // Oktavlage prüfen (manche Quellen zählen Oktaven anders)
-    if (check) { const p = pitchOf(chs[0]); if (p) { const k = Math.round((p - m) / 12); if (k && Math.abs(p - (m + 12 * k)) < 1.2) m += 12 * k; } }
-    return { m, v: vm[h.L], chs, maxSec: ms_, fade };
-  })).filter(Boolean);
+    return { m: h.m, v: vm[h.L], chs: await decode(r, h.f, ms_), maxSec: ms_, fade };
+  });
+  // Oktavlage prüfen (manche Quellen zählen Oktaven anders): über alle Töne gemeinsam. Einzeln verschieben wäre falsch,
+  // weil die Messung bei obertonreichen Tönen auch mal um eine Oktave danebenliegt.
+  if (check) {
+    const sh = got.map(z => { const p = pitchOf(z.chs[0]); return p ? Math.round((p - z.m) / 12) * 12 : null; }).filter(x => x !== null).sort((a, b) => a - b), d = sh.length ? sh[sh.length >> 1] : 0;
+    for (const z of got) z.m += d;
+  }
+  return got;
 }
 
 // ---------------------------------------------------------------- Instrumente
